@@ -72,9 +72,13 @@ score(f"MLP tuned (L2 {best[0]}, dropout {best[1]})", pred_best,
       dict(epochs=ep, val_acc=va, train_acc=100 * accuracy_score(ytr, m_best.predict(Xtr, verbose=0).argmax(1))))
 
 # TFLite (dynamic-range quantisation, same as notebook)
-conv = tf.lite.TFLiteConverter.from_keras_model(m_best); conv.optimizations = [tf.lite.Optimize.DEFAULT]
-tfl = conv.convert()
 m_best.save(os.path.join(OUT, 'keypoint_classifier.keras'))
+# Convert via SavedModel export (from_keras_model crashes on BatchNorm with TF 2.16 + Keras 3)
+import tempfile
+with tempfile.TemporaryDirectory() as tmp:
+    m_best.export(tmp)
+    conv = tf.lite.TFLiteConverter.from_saved_model(tmp); conv.optimizations = [tf.lite.Optimize.DEFAULT]
+    tfl = conv.convert()
 open(os.path.join(OUT, 'keypoint_classifier.tflite'), 'wb').write(tfl)
 it = tf.lite.Interpreter(model_content=tfl); it.allocate_tensors()
 i_in, i_out = it.get_input_details()[0]['index'], it.get_output_details()[0]['index']

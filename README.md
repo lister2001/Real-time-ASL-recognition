@@ -51,16 +51,16 @@ Dataset: 36,402 labelled landmark samples (26 classes, 477–4,136 per class). T
 
 | Model | Test accuracy | Macro-F1 |
 |---|---|---|
-| Logistic Regression | 53.7% | 53.3% |
+| Logistic Regression | 53.7% | 53.4% |
 | KNN (k=5) | 93.4% | 93.9% |
 | Random Forest (300 trees) | 93.9% | 94.7% |
 | MLP, original settings (L2 0.01, dropout 0.5) | 84.9% | 84.4% |
 | **MLP, current (no L2, dropout 0.1)** | **95.0%** | **95.3%** |
-| Same MLP as quantized TFLite (27 KB) | 94.9% | 95.2% |
+| Same MLP as quantized TFLite (25 KB) | 94.5% | 94.8% |
 
 - The original settings **underfit**: training accuracy was only ~86%, about the same as test accuracy. Reducing regularization (chosen on the validation set) raised test accuracy from ~85% to ~95% (training accuracy 97.6%).
 - Logistic Regression's 54% shows the landmark-to-letter mapping is strongly non-linear.
-- TFLite quantization keeps 99.3% of predictions identical to the Keras model, with a 0.1-point accuracy drop.
+- TFLite quantization keeps 98.4% of predictions identical to the Keras model, with a 0.4-point accuracy drop.
 - Weakest letters (recall): L 89%, T 90%, U 92%, K 92%, V 92%. Most common confusions: A→E, V→U, L→T, L→A, K→G — letters with similar hand shapes.
 - Limitation: samples were collected as webcam frames, and the split is random, so frames from the same recording session can appear in both train and test. Accuracy on a completely new person or lighting setup may be lower.
 
